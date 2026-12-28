@@ -1,0 +1,282 @@
+import {test,expect,type Page,type Locator} from '@playwright/test'
+import axe from 'axe-core'
+import {start,setupCash,addBill,button,field,heading,unlock,localDay} from './steps'
+import {checkFile,download} from './files'
+
+async function auditPage(page:Page){
+  const issues=await page.evaluate(async()=>{
+    const runner=(window as typeof window&{axe:typeof axe}).axe
+    const audit=await runner.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})
+    return audit.violations.map(issue=>({rule:issue.id,example:issue.nodes[0]?.failureSummary,targets:issue.nodes.map(n=>n.target).slice(0,5)}))
+  })
+  expect(issues).toEqual([])
+}
+async function enter(button:Locator){
+  await button.focus()
+  await button.press('Enter')
+}
+async function createDebt(page:Page,party:string){
+  const pass=await start(page)
+  await setupCash(page,1000000)
+  await addBill(page,party,900000,1)
+  await button(page,'Lanjut').click()
+  await expect(heading(page,'Ringkasan')).toBeVisible()
+  return pass
+}
+
+test('K09 papan ketik, dialog, pengumuman, rincian dan pembayaran sebagian',async({page})=>{
+  test.setTimeout(130000)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.addInitScript({content:axe.source})
+  await page.goto('/')
+  await expect(button(page,'Mulai baru')).toBeVisible()
+  await auditPage(page)
+  await start(page)
+  await setupCash(page,1000000)
+  const opener=button(page,'Tambah tagihan')
+  await enter(opener)
+  await page.keyboard.press('Tab')
+  expect(await page.evaluate(()=>!!document.activeElement?.closest('dialog'))).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(opener).toBeFocused()
+  await enter(opener)
+  await auditPage(page)
+  await field(page,'Nama pihak').fill('Pihak uji')
+  await field(page,'Judul catatan').fill('Alat')
+  const due=await localDay(page,1)
+  await field(page,'Jatuh tempo').fill(due)
+  await field(page,'Total tagihan resmi').fill('900000')
+  await enter(page.getByText('Rincian tagihan',{exact:true}))
+  await field(page,'Pokok').fill('800000')
+  await field(page,'Bunga').fill('75000')
+  await field(page,'Biaya dan denda').fill('25000')
+  await enter(button(page,'Tinjau tagihan'))
+  await enter(button(page,'Simpan utang'))
+  await expect(page.getByRole('status')).toContainText('Utang tersimpan')
+  await enter(button(page,'Lanjut'))
+  await expect(heading(page,'Ringkasan')).toBeVisible()
+  await auditPage(page)
+  await enter(button(page,'Catatan'))
+  const bill=page.getByRole('button',{name:/Pihak uji/})
+  await enter(bill)
+  await page.goBack()
+  await expect(bill).toBeFocused()
+  await enter(bill)
+  await enter(button(page,'Catat pembayaran'))
+  const input=field(page,'Nominal dibayar')
+  await input.fill('500,50')
+  await input.press('Enter')
+  await expect(input).toBeFocused()
+  await expect(input).toHaveAttribute('aria-invalid','true')
+  await expect(input).toHaveAccessibleDescription(/rupiah bulat/)
+  await expect(page.getByRole('alert')).toContainText('rupiah')
+  await input.fill('500000')
+  await enter(button(page,'Tinjau transaksi'))
+  await auditPage(page)
+  await enter(button(page,'Konfirmasi pencatatan'))
+  await expect(page.getByRole('status')).toContainText('Pembayaran tercatat')
+  await expect(bill).toContainText('Rp400.000')
+  await enter(bill)
+  await expect(page.getByRole('dialog')).not.toContainText('Sisa pokok')
+  await enter(page.getByText('Rincian tagihan',{exact:true}))
+  await expect(page.getByRole('dialog')).toContainText('Rp75.000')
+  await expect(page.getByRole('dialog')).toContainText('Rp25.000')
+  const motion=await page.getByRole('dialog').evaluate(el=>getComputedStyle(el).animationDuration)
+  expect(parseFloat(motion)).toBeLessThanOrEqual(.001)
+})
+test('S02 S07 penanda privat tidak keluar dari sesi dan layar tertutup saat terkunci',async({page})=>{
+  const marker='buku-test-'+crypto.randomUUID()
+  const seen:string[]=[]
+  page.on('request',r=>{seen.push(r.url(),r.postData()??'',JSON.stringify(r.headers()))})
+  page.on('console',m=>seen.push(m.text()))
+  page.on('pageerror',e=>seen.push(e.message))
+  await page.clock.install()
+  const pass=await createDebt(page,marker)
+  const file=await download(page)
+  await button(page,'Periksa cadangan').click()
+  await checkFile(page,file)
+  await expect(heading(page,'Cadangan diperiksa')).toBeVisible()
+  await button(page,'Selesai').click()
+  await button(page,'Catatan').click()
+  await page.getByRole('button',{name:new RegExp(marker)}).click()
+  const privateText=[marker,pass,file.password]
+  const found=await page.evaluate(async secrets=>{
+    const check=(v:string)=>secrets.some(key=>v.includes(key))
+    const storage=[JSON.stringify(localStorage),JSON.stringify(sessionStorage),JSON.stringify(history.state),location.href,document.title,document.cookie]
+    const db=await new Promise<IDBDatabase>((resolve,reject)=>{
+      const request=indexedDB.open('local-ledger')
+      request.onsuccess=()=>resolve(request.result)
+      request.onerror=()=>reject(request.error)
+    })
+    const stored=await new Promise<unknown[]>((resolve,reject)=>{
+      const request=db.transaction('books').objectStore('books').getAll()
+      request.onsuccess=()=>resolve(request.result)
+      request.onerror=()=>reject(request.error)
+    })
+    db.close()
+    const bytes=JSON.stringify(stored,(_,value)=>{
+      if(value instanceof Uint8Array||value instanceof ArrayBuffer)return new TextDecoder().decode(value)
+      return value
+    })
+    storage.push(bytes)
+    for(const name of await caches.keys()){
+      const cache=await caches.open(name)
+      for(const request of await cache.keys())storage.push(request.url,await (await cache.match(request))!.text())
+    }
+    return {entries:stored.length,private:storage.some(check)}
+  },privateText)
+  expect(found).toEqual({entries:2,private:false})
+  await page.clock.fastForward(301000)
+  await expect(heading(page,'Buka buku')).toBeVisible()
+  await expect(page.locator('body')).not.toContainText(marker)
+  await expect(page.locator('dialog')).toHaveCount(0)
+  expect(seen.some(item=>privateText.some(text=>item.includes(text)))).toBe(false)
+  await unlock(page,pass)
+  await expect(heading(page,'Sisa Rp100.000')).toBeVisible()
+  await expect(page.getByText(`${marker} · Cicilan barang · Cicilan 1`,{exact:true})).toBeVisible()
+})
+
+test('S06 kuota saat membayar mempertahankan saldo, memungkinkan ekspor dan tidak mengaku berhasil',async({page})=>{
+  const pass=await createDebt(page,'Uji kuota')
+  await button(page,'Catatan').click()
+  await page.getByRole('button',{name:/Uji kuota/}).click()
+  await button(page,'Catat pembayaran').click()
+  await field(page,'Nominal dibayar').fill('500000')
+  await button(page,'Tinjau transaksi').click()
+  await page.evaluate(()=>{
+    const put=IDBObjectStore.prototype.put
+    IDBObjectStore.prototype.put=function(value,key){
+      if(key==='active')throw new DOMException('mock','QuotaExceededError')
+      return put.call(this,value,key!)
+    }
+  })
+  await button(page,'Konfirmasi pencatatan').click()
+  await expect(page.getByRole('alert')).toContainText('belum tersimpan')
+  await expect(page.getByRole('status')).not.toContainText('Pembayaran tercatat')
+  await button(page,'Ubah isian').click()
+  await expect(field(page,'Nominal dibayar')).toHaveValue('500000')
+  await page.keyboard.press('Escape')
+  await button(page,'Buang perubahan').click()
+  const file=await download(page)
+  await button(page,'Periksa cadangan').click()
+  await checkFile(page,file)
+  await expect(page.getByRole('dialog')).toContainText('1 tagihan · 0 transaksi')
+  await expect(page.getByRole('dialog')).toContainText('Rp1.000.000')
+  await page.reload()
+  await unlock(page,pass)
+  await expect(heading(page,'Sisa Rp100.000')).toBeVisible()
+})
+test('Nominal 16 digit dan teks panjang muat di HP maupun laptop, termasuk ukuran teks 200%',async({page})=>{
+  test.setTimeout(120000)
+  const label='Contoh'.repeat(16)
+  await start(page,'Usaha')
+  await setupCash(page,9007199254740991)
+  await addBill(page,label,1234567890123456,1)
+  await button(page,'Lanjut').click()
+  await expect(heading(page,'Ringkasan')).toBeVisible()
+  for(const size of [100,200]){
+    await page.evaluate(size=>{document.documentElement.style.fontSize=size+'%'},size)
+    for(const width of [320,360,390,768,1024,1440]){
+      await page.setViewportSize({width,height:width>=768?900:640})
+      const issues=await page.evaluate(()=>{
+        const bad=[]
+        if(document.documentElement.scrollWidth>innerWidth+1)bad.push('page')
+        for(const el of document.querySelectorAll<HTMLElement>('button, .money, h1, h2, nav, main')){
+          if(!el.offsetWidth)continue
+          const rect=el.getBoundingClientRect()
+          if(el.scrollWidth>el.clientWidth+2||rect.right>innerWidth+1||rect.left< -1)bad.push(el.tagName+' '+el.className)
+        }
+        return bad
+      })
+      expect.soft(issues,`${size}% ${width}px`).toEqual([])
+      await expect(page.getByText('Rp9.007.199.254.740.991',{exact:true}).first()).toBeVisible()
+      await expect(page.getByRole('navigation',{name:'Menu utama'})).toBeVisible()
+    }
+  }
+  await page.setViewportSize({width:320,height:640})
+  await button(page,'Catatan').click()
+  await page.getByRole('button',{name:new RegExp(label)}).click()
+  await button(page,'Catat pembayaran').click()
+  const value=field(page,'Nominal dibayar')
+  await value.fill('1000000')
+  await page.setViewportSize({width:1024,height:768})
+  await expect(value).toBeFocused()
+  await expect(value).toHaveValue('1000000')
+  await expect(page.getByRole('dialog')).toContainText('Rp1.000.000')
+  await page.setViewportSize({width:320,height:560})
+  await expect(page.getByRole('combobox',{name:'Rekening'})).toHaveAccessibleDescription(/Rp9.007.199.254.740.991/)
+  expect(await page.getByRole('dialog').evaluate(d=>d.scrollWidth<=d.clientWidth+1)).toBe(true)
+})
+
+test('K12 bacakan dua pemicu, selisih akhir dan urutan yang diubah',async({page})=>{
+  await start(page,'Usaha')
+  await setupCash(page,500000)
+  await addBill(page,'Stok A',300000,1)
+  await addBill(page,'Stok B',300000,1)
+  await addBill(page,'Stok C',800000,2)
+  await button(page,'Lanjut').click()
+  await expect(heading(page,'Kas kurang Rp100.000')).toBeVisible()
+  const primary=page.locator('.cash-summary')
+  await expect(primary).toContainText('Stok A')
+  await expect(primary).toContainText('Stok B')
+  await expect(primary).toContainText('Rp900.000')
+  await button(page,'Bandingkan urutan').click()
+  await button(page,'Atur sendiri').click()
+  const up=button(page,'Naik Stok C · Cicilan barang · Cicilan 1')
+  await enter(up)
+  await expect(page.getByRole('dialog').locator('[aria-live=polite]')).toContainText('Stok C · Cicilan barang · Cicilan 1 di posisi 2 dari 3')
+  await expect(up).toBeFocused()
+  await button(page,'Tanggal').click()
+  await button(page,'Atur sendiri').click()
+  await expect(page.getByRole('listitem').nth(1)).toContainText('Stok C')
+})
+
+test('Dua tagihan Rina tetap berbeda dari pemicu sampai tombol urutan',async({page})=>{
+  test.setTimeout(140000)
+  await page.setViewportSize({width:320,height:650})
+  const pass=await start(page,'Usaha')
+  await setupCash(page,500000)
+  const day=await localDay(page,1)
+  for(const title of ['Bahan','Kemasan']){
+    await button(page,'Tambah tagihan').click()
+    if(title==='Bahan')await field(page,'Nama pihak').fill('Rina')
+    else await page.getByRole('combobox',{name:'Pilih pihak'}).selectOption({index:1})
+    await field(page,'Judul catatan').fill(title)
+    await field(page,'Jatuh tempo').fill(day)
+    await field(page,'Total tagihan resmi').fill('300000')
+    if(title==='Bahan'){
+      await field(page,'Sudah terbayar saat mulai (opsional)').fill('300000')
+      await button(page,'Tambah cicilan').click()
+      await field(page,'Jatuh tempo').nth(1).fill(day)
+    }
+    await button(page,'Tinjau tagihan').click()
+    await button(page,'Simpan utang').click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  }
+  await button(page,'Lanjut').click()
+  await expect(heading(page,'Kas kurang Rp100.000')).toBeVisible()
+  const names=['Rina · Bahan · Cicilan 2','Rina · Kemasan · Cicilan 1']
+  for(const name of names)await expect(page.locator('.answer')).toContainText(name)
+  await button(page,'Lihat hitungan').click()
+  for(const name of names)await expect(page.getByRole('dialog').getByRole('button',{name})).toHaveCount(1)
+  await button(page,'Tutup').click()
+  await button(page,'Bandingkan urutan').click()
+  await button(page,'Atur sendiri').click()
+  await expect(page.getByRole('dialog').locator('.outcomes')).toContainText(/Rina · (Kemasan · Cicilan 1|Bahan · Cicilan 2)/)
+  const rows=page.getByRole('listitem')
+  for(const name of names)await expect(button(page,'Naik '+name)).toHaveCount(1)
+  const second=(await rows.nth(1).innerText()).includes('Bahan')?names[0]:names[1]
+  const up=button(page,'Naik '+second)
+  await enter(up)
+  await expect(rows.first()).toContainText(second)
+  await expect(page.getByRole('dialog').locator('[aria-live=polite]')).toContainText(second+' di posisi 1')
+  await expect(up).toBeFocused()
+  expect(await page.getByRole('dialog').evaluate(d=>d.scrollWidth<=d.clientWidth+1)).toBe(true)
+  await button(page,'Simpan urutan').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.reload()
+  await unlock(page,pass)
+  await button(page,'Bandingkan urutan').click()
+  await expect(rows.first()).toContainText(second)
+})

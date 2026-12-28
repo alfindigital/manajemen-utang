@@ -1,0 +1,21 @@
+.backup-reminder{display:flex;align-items:flex-start;gap:12px;padding:6px 12px}
+.backup-reminder>svg{color:var(--primary);flex-shrink:0;margin-top:2px}
+.backup-reminder p,.book-review p{font-size:.9375rem}
+.offline-state{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.875rem}
+.offline-state svg{width:18px;height:18px}
+.offline .notice{flex-direction:column;align-items:stretch}
+.offline .notice small{color:inherit}
+.compact-help{margin-top:8px}
+.compact-help .offline-state{justify-content:center}
+.compact-help summary{text-align:center;font-size:.875rem;min-height:44px}
+.offline details p{margin-block:10px;font-size:.9375rem}
+.offline.stack{gap:8px}
+.book-review .stack{gap:10px}
+.comparison{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+.comparison>section+section{padding-top:16px;border-top:1px solid var(--divider)}
+.notice.stack{display:flex;flex-direction:column;align-items:stretch}
+.gate-box .book-review{width:100%;min-width:0}
+.book-review .line{gap:4px 12px;flex-wrap:wrap}
+.book-review details .line{margin:10px 0}
+input[type=file]{padding:6px;min-width:0;max-width:100%;height:auto}
+input::file-selector-button{padding:10px;border:0;border-radius:8px;color:var(--primary);background:var(--tint);cursor:pointer;font:inherit;margin-right:10px}

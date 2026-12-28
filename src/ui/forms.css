@@ -1,0 +1,43 @@
+legend{font-size:1.0625rem;font-weight:650;margin-bottom:12px}
+.check{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.rupiah-input{position:relative}
+.rupiah-input span{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.rupiah-input input[type=text]{padding-left:44px}
+.field small:not(:empty),label small{margin-top:4px}
+.negative{color:var(--danger)}
+.positive{color:var(--primary)}
+.subtle{background:var(--canvas);padding:16px;border-radius:12px}
+.rows>.entry+.entry{border-top:1px solid var(--divider)}
+.entry{padding:12px 0}
+.entry:first-child{padding-top:0}
+.entry:last-child{padding-bottom:0}
+.row{display:flex;align-items:center;gap:12px;min-height:44px;flex-wrap:wrap;text-align:left}
+.row>.grow{flex:1 0 min(112px,100%);min-width:0}
+.row>.money{text-align:right;margin-left:auto;max-width:100%}
+.mini{background:var(--tint);color:var(--primary);border-radius:12px;height:40px;width:40px;display:grid;place-items:center;flex:none}
+.actions{display:flex;gap:4px 16px;align-items:center;flex-wrap:wrap}
+.money{letter-spacing:-.018em}
+.big{display:block;line-height:1.25;font-size:clamp(1.625rem,5vw,2rem);letter-spacing:-.04em}
+.entry button.text-action{font-size:.875rem}
+.stack>*,.sheet-body>*,.row>*,.line>*{min-width:0}
+.sr-only{white-space:nowrap}
+button.row{width:100%;text-align:left;justify-content:flex-start}
+.segments{display:flex;align-items:center;gap:4px;background:var(--disabled);padding:4px;border-radius:12px}
+.segments button{flex:1;color:var(--muted);font-size:.9375rem}
+.segments button[aria-pressed=true]{background:white;color:var(--primary);box-shadow:inset 0 0 0 1px var(--divider)}
+.term-group{padding-top:16px;border-top:1px solid var(--divider)}
+.term-group legend{padding-right:8px}
+.breakdown{border-block:1px solid var(--divider);padding:4px 0}
+.breakdown[open]{padding-bottom:16px}
+.entry .tap{padding-inline:0}
+.entry .tap>.lucide{width:16px;color:var(--muted)}
+.search-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.search-line label{flex:2 1 220px;position:relative}
+.search-line label svg{position:absolute;top:50%;transform:translateY(-50%);left:10px;color:var(--muted)}
+.search-line input[type=search]{padding-left:38px;margin-top:0}
+.search-line select{flex:1 1 145px;margin-top:0}
+@media(max-width:599px){
+  .tap .mini{display:none}
+  .tap .money{font-size:.9375rem}
+}
+@media(hover:hover){.tap:hover{background:var(--canvas)}}
