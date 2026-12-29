@@ -30,11 +30,11 @@ Catat utang dan piutang, periksa kapan kas mulai kurang, lalu lihat tagihan yang
 Aplikasi ini gratis, tanpa akun, iklan, atau sinkronisasi otomatis.
 
 **Versi uji** · Gunakan data rekaan selama mencoba.
-Nama publik dan lisensi kode aplikasi masih menunggu keputusan pemilik.
+Nama publiknya Lunaskan. Lisensi kode aplikasi masih menunggu keputusan pemilik.
 
 ## Coba tanpa mengisi data
 
-Ketuk **Coba data demo** di layar awal atau layar **Buka buku**. [Tautan demo](https://manajemen-utang.alfin-pbg.workers.dev/?demo) langsung membuka contoh Usaha.
+Ketuk **Coba data demo** di layar awal atau layar **Buka buku**. [Tautan demo](https://lunaskan.web.id/?demo) langsung membuka contoh Usaha.
 Kamu bisa mencoba semua langkah berikut tanpa akun dan tanpa sandi.
 
 1. Pada rentang **30 hari**, kas Usaha Rp2.000.000 kurang Rp400.000 lusa saat tagihan Kopi Merapi jatuh tempo.
