@@ -1,8 +1,10 @@
-# Manajemen Utang
+# Lunaskan (Manajemen Utang)
 
-Aplikasi lokal untuk mencatat dan merencanakan pelunasan utang menggunakan data pengguna di perangkat sendiri.
+Aplikasi web lokal yang **gratis dan open source (lisensi MIT)** untuk mencatat utang/piutang, memeriksa kapan kas mulai kurang, dan mensimulasikan urutan bayar — seluruh data pengguna tetap terenkripsi di perangkat sendiri.
 
-Salinan privat untuk pengembangan dan pengujian. Riwayat sebelumnya tetap lokal. Tidak ada penerbitan otomatis.
+- **Situs resmi:** [lunaskan.web.id](https://lunaskan.web.id/)
+- **Coba demo instan:** [lunaskan.web.id/?demo](https://lunaskan.web.id/?demo)
+- **Lisensi:** [MIT License](LICENSE)
 
 ## Uji lokal
 
@@ -16,21 +18,19 @@ npm run build
 
 Uji hanya dengan data contoh. Jangan simpan catatan keuangan, ekspor pengguna atau hasil tes peramban ke Git.
 
-
-
 ## Cara kerja
 
-Gunakan cabang kerja dan tinjau perubahan sebelum digabungkan. Lihat [panduan perubahan](AGENTS.md).
+Gunakan cabang kerja dan tinjau perubahan sebelum digabungkan. Lihat [panduan pengembangan](AGENTS.md).
 
 ---
 
-# Manajemen Utang
+## Ringkasan fitur
 
 Catat utang dan piutang, periksa kapan kas mulai kurang, lalu lihat tagihan yang memicunya.
-Aplikasi ini gratis, tanpa akun, iklan, atau sinkronisasi otomatis.
+Aplikasi ini gratis, open source (MIT), tanpa akun, iklan, atau sinkronisasi otomatis.
 
-**Versi uji** · Gunakan data rekaan selama mencoba.
-Nama publiknya Lunaskan. Lisensi kode aplikasi masih menunggu keputusan pemilik.
+**Gunakan data rekaan selama mencoba demo.**
+Nama publiknya **Lunaskan**. Kode aplikasi berlisensi [MIT](LICENSE).
 
 ## Coba tanpa mengisi data
 

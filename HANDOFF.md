@@ -1,13 +1,10 @@
 # Serah terima
 
-Keadaan 29 Desember 2026: 45 tes lulus pada kode yang sama di folder operasi. Demo tayang di https://manajemen-utang.alfin-pbg.workers.dev/?demo dan diterbitkan dari folder operasi. Domain khusus ditunda pemilik.
+Keadaan 30 Desember 2026: 45 tes lulus dan repositori resmi dibuka sebagai proyek open source berlisensi MIT.
 
-Folder operasi: `Documents/opensource/apps/manajemen-utang`.
-Langkah berikut: tidak ada kerja tertunda. Mulai dari permintaan baru pemilik.
+- **Situs resmi:** https://lunaskan.web.id/ (demo instan: https://lunaskan.web.id/?demo)
+- **Alamat uji lama:** https://manajemen-utang.alfin-pbg.workers.dev/?demo (tetap hidup, buku lokal terpisah)
 
-Salinan awal hanya memuat sumber terpilih dan bahan untuk pengujian.
-Perubahan di kedua lokasi tidak saling disalin otomatis. Gunakan salinan kerja privat untuk pengembangan baru.
-
-Periksa [petunjuk uji](README.md) dan [panduan perubahan](AGENTS.md).
+Periksa [petunjuk uji](README.md) dan [panduan pengembangan](AGENTS.md).
 Pada mesin baru pasang dan uji pengaman pre-push lokal sebelum mengirim perubahan.
 Hook tidak ikut terunduh melalui Git dan tidak melindungi unggahan web atau API.
