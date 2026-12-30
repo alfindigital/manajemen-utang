@@ -15,7 +15,7 @@ test('The local address serves public assets and rejects other paths or requests
     const home=await fetch(url)
     assert.equal(home.status,200)
     assert.match(home.headers.get('content-security-policy'),/frame-ancestors 'none'/)
-    assert.match(await home.text(),/<title>Manajemen Utang<\/title>/)
+    assert.match(await home.text(),/<title>Lunaskan — Pencatat Utang, Piutang &amp; Arus Kas Lokal<\/title>/)
     const demo=await fetch(url+'/?demo')
     assert.equal(demo.status,200)
     assert.equal(await demo.text(),files.get('/index.html').toString())

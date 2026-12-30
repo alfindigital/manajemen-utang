@@ -1,6 +1,6 @@
 {
-  "name": "Manajemen Utang",
-  "short_name": "Utang",
+  "name": "Lunaskan",
+  "short_name": "Lunaskan",
   "description": "Catat utang dan piutang, cek kas, lalu atur urutan bayar.",
   "id": "/",
   "start_url": "/",

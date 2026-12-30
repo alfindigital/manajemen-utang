@@ -59,6 +59,9 @@
 !/public/icons/icon-512.png
 !/public/icons/mark.svg
 !/public/manifest.webmanifest
+!/public/og-image.png
+!/public/robots.txt
+!/public/sitemap.xml
 !/scripts/icons.mjs
 !/scripts/local.mjs
 !/scripts/local.test.mjs
