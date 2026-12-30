@@ -11,6 +11,7 @@ const policy=[
 ].join('; ')
 export const headers={
   'Content-Security-Policy':policy+"; frame-ancestors 'none'",
+  'Strict-Transport-Security':'max-age=31536000; includeSubDomains',
   'Referrer-Policy':'no-referrer',
   'X-Content-Type-Options':'nosniff',
   'X-Frame-Options':'DENY',

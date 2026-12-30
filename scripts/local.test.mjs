@@ -1,9 +1,13 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import {get} from 'node:http'
 import {filesForApp,staticServer} from './server.mjs'
 
 test('The local address serves public assets and rejects other paths or requests',async()=>{
+  const distHeaders=readFileSync(new URL('../dist/_headers',import.meta.url),'utf8')
+  assert.match(distHeaders,/Strict-Transport-Security:\s*max-age=31536000;\s*includeSubDomains/)
+  assert.doesNotMatch(distHeaders,/noindex|X-Robots-Tag/i)
   const files=filesForApp()
   const server=staticServer(files)
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
